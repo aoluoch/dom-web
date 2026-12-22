@@ -1,3 +1,4 @@
+
 {
   "version": 2,
   "buildCommand": "npm run build",
@@ -41,9 +42,5 @@
         }
       ]
     }
-  ],
-  "env": {
-    "VITE_CONTENTFUL_SPACE_ID": "@vite_contentful_space_id",
-    "VITE_CONTENTFUL_ACCESS_TOKEN": "@vite_contentful_access_token"
-  }
+  ]
 }
