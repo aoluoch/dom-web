@@ -7,7 +7,7 @@ import { fmtDay } from "../lib/format"
 import { Btn } from "./ui"
 
 const links: [string, string][] = [
-  ["About us", "/about"], ["Ministries", "/departments"], ["DOM Institute", "/institute"], ["Events", "/events"], ["Blog", "/blog"],
+  ["About us", "/about"], ["Ministries", "/departments"], ["DOM Institute", "/institute"], ["Events", "/events"], ["Blog", "/blog"], ["Contact us", "/contact"],
 ]
 
 export default function Navbar() {
@@ -36,8 +36,8 @@ export default function Navbar() {
       )}
       <header className="sticky top-0 z-50 border-b border-line bg-white">
         <nav aria-label="Main" className="wrap flex h-20 items-center justify-between gap-6 lg:h-24">
-          <Link to="/" className="shrink-0"><img src={Logo} alt="David Owusu Ministries, home" width={212} height={32} className="h-auto w-[180px] sm:w-[212px]" /></Link>
-          <ul className="hidden items-center gap-9 lg:flex">
+          <Link to="/" className="shrink-0"><img src={Logo} alt="David Owusu Ministries, home" width={212} height={32} className="h-auto w-[150px] sm:w-[212px]" /></Link>
+          <ul className="hidden items-center gap-7 xl:flex">
             {links.map(([name, to]) => (
               <li key={to}>
                 <NavLink to={to} className={({ isActive }) =>
@@ -45,16 +45,19 @@ export default function Navbar() {
               </li>
             ))}
           </ul>
-          <div className="hidden lg:block"><Btn to="/portal" className="min-w-48">Student portal ↗</Btn></div>
-          <button type="button" className="rounded-md p-2 lg:hidden" onClick={() => setOpen(!open)}
+          <div className="flex items-center gap-3">
+            <Btn to="/membership" tone="gold" className="whitespace-nowrap max-sm:min-h-10 max-sm:px-3 max-sm:py-2">I’m new</Btn>
+            <div className="hidden xl:block"><Btn to="/portal" className="whitespace-nowrap">Student portal ↗</Btn></div>
+          <button type="button" className="rounded-md p-2 xl:hidden" onClick={() => setOpen(!open)}
             aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
-            {open ? <X /> : <Menu />}
-          </button>
+              {open ? <X /> : <Menu />}
+            </button>
+          </div>
         </nav>
         {open && (
-          <div id="mobile-menu" className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-t border-line bg-white shadow-xl lg:hidden">
+          <div id="mobile-menu" className="absolute inset-x-0 top-full max-h-[80vh] overflow-y-auto border-t border-line bg-white shadow-xl xl:hidden">
             <ul className="wrap space-y-1 py-5">
-              {[...links, ["Membership", "/membership"], ["Contact us", "/contact"]].map(([name, to]) => (
+              {[...links, ["Join DOM / Membership", "/membership"], ["Register for a school", "/institute#schools"]].map(([name, to]) => (
                 <li key={to}>
                   <NavLink to={to} className={({ isActive }) => `block rounded-md px-3 py-3 ${isActive ? "bg-ice font-semibold" : "hover:bg-mist"}`}>{name}</NavLink>
                 </li>

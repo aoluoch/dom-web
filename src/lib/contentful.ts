@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { documentToPlainTextString } from "@contentful/rich-text-plain-text-renderer"
+import { SUPABASE_URL } from "./config"
 import type { Document } from "@contentful/rich-text-types"
 
 /** Linked entries and assets arrive already resolved by the `content` Edge Function. */
@@ -20,7 +21,7 @@ function fetchEntries<F>(type: string): Promise<CmsEntry<F>[]> {
   let request = cache.get(type)
   if (!request) {
     // The Contentful credentials live only on the server, inside this function.
-    request = fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/content?type=${type}`)
+    request = fetch(`${SUPABASE_URL}/functions/v1/content?type=${type}`)
       .then((res) => { if (!res.ok) throw new Error(`Content request failed (${res.status})`); return res.json() })
     request.catch(() => cache.delete(type))
     cache.set(type, request)

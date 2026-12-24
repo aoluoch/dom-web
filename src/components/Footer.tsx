@@ -36,6 +36,8 @@ export default function Footer() {
             })}
           </Column>
           <Column title="Quick Links">
+            <Item to="/membership">Join DOM</Item>
+            <Item to="/institute#schools">Register for a School</Item>
             <Item to="/blog">Blog</Item>
             <Item to="/events">Events</Item>
             <Item to="https://grace-arena.vercel.app/">Book an Appointment</Item>

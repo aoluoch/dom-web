@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from "react"
 import { Link } from "react-router-dom"
 import Logo from "../assets/logo@2x2.png"
 import { Btn, Eyebrow, Input, Notice } from "../components/ui"
-import { isConfigured, resetLinkFailed, resetToken, setRemember, supabase } from "../lib/supabase"
+import { resetLinkFailed, resetToken, setRemember, supabase } from "../lib/supabase"
 import { useAuth } from "./auth"
 import { formValues, useAction } from "./shared"
 
@@ -46,7 +46,6 @@ function SignIn() {
   const signIn = (e: FormEvent<HTMLFormElement>) => {
     const { email, password, remember } = formValues(e)
     void run(async () => {
-      if (!isConfigured) throw new Error("The portal is not connected yet. Please contact the institute.")
       setRemember(remember === "on")
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw new Error(error.status === 429 ? "Too many attempts. Please wait a few minutes and try again."

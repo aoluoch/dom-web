@@ -1,9 +1,5 @@
 import { createClient } from "@supabase/supabase-js"
-
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
-export const isConfigured = Boolean(url && key)
-if (!isConfigured) console.error("VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not set: forms and the portal are unavailable.")
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config"
 
 // Read before the client consumes the address: the portal loads later than this module.
 const landing = new URLSearchParams(window.location.hash.slice(1))
@@ -27,8 +23,7 @@ const storage = {
   removeItem: (k: string) => { sessionStorage.removeItem(k); localStorage.removeItem(k) },
 }
 
-// The public website must keep working if the portal's settings are missing.
-export const supabase = createClient(url || "https://unconfigured.invalid", key || "unconfigured", { auth: { storage } })
+export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storage } })
 
 /** Returns data or throws an Error with a readable message. */
 export function unwrap<T>(res: { data: T; error: { message: string } | null }): T {
@@ -64,6 +59,5 @@ export interface FormSubmission {
 
 /** Every website form lands in the administrator inbox. */
 export async function submitForm(form: FormSubmission) {
-  if (!isConfigured) throw new Error("This form is temporarily unavailable. Please email or call us instead.")
   unwrap(await supabase.from("form_submissions").insert(form))
 }

@@ -1,8 +1,9 @@
 import { useState } from "react"
-import { ChevronLeft, ChevronRight, Play } from "lucide-react"
+import { ChevronLeft, ChevronRight, GraduationCap, HeartHandshake, MessageCircle, Play, UserPlus } from "lucide-react"
 import { Link } from "react-router-dom"
 import founder from "../assets/founder.webp"
 import community from "../assets/community.jpg"
+import ContactForm from "../components/ContactForm"
 import { Accent, Btn, CallToAction, Eyebrow, Heading, Photo, RichText } from "../components/ui"
 import { nextCohort, useCatalogue } from "../lib/catalogue"
 import { cleanTitle, clip, plain, slugify, useEntries } from "../lib/contentful"
@@ -37,6 +38,41 @@ const Hero = () => (
         <p className="text-xl font-semibold">Apostle Dr. David Owusu</p>
         <p className="mt-1 text-xs text-muted">Founder · David Owusu Ministries International</p>
       </div>
+    </div>
+  </section>
+)
+
+/** The site's forms, one tap from the top of the home page. */
+const Forms = () => (
+  <section aria-labelledby="forms-heading" className="bg-royal text-white">
+    <div className="wrap py-10">
+      <h2 id="forms-heading" className="font-display text-[28px] sm:text-[32px]">What would you like to do today?</h2>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {([[UserPlus, "Join DOM", "Fill in the membership form", "/membership#join"], [GraduationCap, "Register for a school", "Choose a school and sign up", "/institute#schools"],
+          [HeartHandshake, "Ask for prayer", "Send us your prayer request", "/#contact"], [MessageCircle, "Contact us", "Ask a question or say hello", "/#contact"]] as const).map(([Icon, title, text, to]) => (
+          <li key={title}>
+            <Link to={to} className="flex h-full items-center gap-4 rounded-lg bg-white p-5 text-navy transition-shadow hover:shadow-xl">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gold"><Icon size={24} aria-hidden="true" /></span>
+              <span className="flex-1"><span className="block font-semibold">{title}</span><span className="mt-1 block text-[13px] text-muted">{text}</span></span>
+              <span className="text-xl text-royal" aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)
+
+const Contact = () => (
+  <section id="contact" className="scroll-mt-24">
+    <div className="wrap grid items-start gap-10 py-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+      <div>
+        <Eyebrow>Get connected with DOM</Eyebrow>
+        <Heading className="mt-2">Send us a message or prayer request.</Heading>
+        <p className="mt-5 leading-relaxed text-muted">Fill in the form and it goes straight to our team, who will get back to you.</p>
+        <p className="mt-6 text-sm leading-loose">Call <a href="tel:+447411322637" className="font-semibold text-royal hover:underline">+44 7411 322637</a><br />WhatsApp <a href="https://wa.me/254799403242" className="font-semibold text-royal hover:underline">+254 799 403 242</a></p>
+      </div>
+      <div className="rounded-lg border border-line bg-white p-6 shadow-sm sm:p-8"><ContactForm /></div>
     </div>
   </section>
 )
@@ -226,6 +262,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Forms />
       <section className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <Eyebrow>One ministry. A shared purpose.</Eyebrow>
@@ -252,6 +289,7 @@ export default function Home() {
       <Departments />
       <Sermon />
       <Testimonials />
+      <Contact />
       <CallToAction eyebrow="Your next step starts here" title="Grow with a community that believes in you." text="Join a live service, explore a course, or connect with our team." action="I’m new here" to="/membership" />
     </>
   )
