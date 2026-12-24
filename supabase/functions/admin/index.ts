@@ -153,7 +153,7 @@ const actions: Record<string, (body: Body, adminId: string) => Promise<Body>> = 
     const emailed = await deliver({
       to: app.email, subject, heading: heading!, eyebrow: "Your application", paragraphs: [`Dear ${app.first_name},`, line!],
       button: { label: "Open my application", path: `/application#${token}` },
-      note: "Keep this email private: anyone with the link can respond for you.",
+      note: "This link expires in 14 days and replaces any earlier link. Keep this email private: anyone with the link can respond for you.",
     });
     return { entity_id: app.id, emailed };
   },
