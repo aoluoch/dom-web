@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import type { FormEvent } from "react"
 import { Check } from "lucide-react"
-import { useLocation } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { Btn, Eyebrow, Notice, TextArea } from "../components/ui"
 import { fmtDate, fmtDay } from "../lib/format"
 import { supabase, unwrap } from "../lib/supabase"
@@ -86,7 +86,7 @@ export default function ApplicationStatus() {
               </dl>
               {view.status === "offered" && (
                 <form onSubmit={onAccept}>
-                  <label className="flex items-start gap-3 text-sm text-muted"><input type="checkbox" required className="mt-1 h-4 w-4" />I accept this offer of a place on the course.</label>
+                  <label className="flex items-start gap-3 text-sm text-muted"><input type="checkbox" required className="mt-1 h-4 w-4" /><span>I accept this offer of a place on the course and agree to the <Link to="/terms" target="_blank" className="text-royal underline underline-offset-2">terms</Link>.</span></label>
                   <div className="mt-7 flex flex-wrap gap-4">
                     <Btn type="submit" tone="action" disabled={busy}>Accept offer &amp; notify admissions →</Btn>
                     <Btn tone="soft" onClick={() => window.print()}>Print or save offer ↓</Btn>

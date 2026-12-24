@@ -57,7 +57,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="bg-royal px-5 py-4 text-center text-white">
-        Copyright © {new Date().getFullYear()} All Rights Reserved by David Owusu Ministries. <Link to="/privacy" className="underline underline-offset-2">Privacy notice</Link>
+        Copyright © {new Date().getFullYear()} All Rights Reserved by David Owusu Ministries. <Link to="/privacy" className="underline underline-offset-2">Privacy notice</Link> · <Link to="/terms" className="underline underline-offset-2">Terms and conditions</Link>
       </div>
     </footer>
   )

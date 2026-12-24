@@ -16,6 +16,6 @@ Turn each security notification on as well as pasting it. Turn off click trackin
 | Security | Verification method added | `Two-step verification was added to your account` | [verification-added.html](verification-added.html) |
 | Security | Verification method removed | `Two-step verification was removed from your account` | [verification-removed.html](verification-removed.html) |
 
-The logo loads from `/email-logo.png` on your Site URL, so it appears once the site is deployed.
+The logo and portal links use https://davidowusuministries.co.uk. If the address ever changes, update these files and `supabase/functions/_shared/email.ts`.
 
 Application, offer and graduation emails are not here. They are sent by the Edge Functions using `supabase/functions/_shared/email.ts`.

@@ -1,4 +1,7 @@
 // One branded layout for every email the institute sends, delivered by Resend.
+/** The live site. Fixed here because a mistyped setting breaks the logo and every link in every email. */
+export const SITE = "https://davidowusuministries.co.uk";
+
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -7,7 +10,7 @@ export interface Email {
   button?: { label: string; path: string }; note?: string;
 }
 
-export function render(mail: Email, site: string) {
+export function render(mail: Email, site = SITE) {
   const e = escapeHtml, sans = "font-family:Inter,Helvetica,Arial,sans-serif";
   const href = mail.button && site + mail.button.path;
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f4f7fc;padding:32px 12px">
@@ -28,12 +31,12 @@ ${mail.note ? `<tr><td style="padding:22px 36px 0;${sans};font-size:13px;line-he
 
 /** Returns false (rather than pretending) when Resend is not configured. */
 export async function sendEmail(mail: Email): Promise<boolean> {
-  const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("EMAIL_FROM"), site = Deno.env.get("SITE_URL")?.replace(/\/+$/, "");
-  if (!key || !from || !site) return false;
+  const key = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("EMAIL_FROM");
+  if (!key || !from) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, reply_to: Deno.env.get("EMAIL_REPLY_TO") || undefined, ...render(mail, site) }),
+    body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, reply_to: Deno.env.get("EMAIL_REPLY_TO") || undefined, ...render(mail) }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);

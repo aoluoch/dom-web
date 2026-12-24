@@ -18,7 +18,7 @@ const Frame = ({ eyebrow, title, text, children }: { eyebrow: string; title: str
         <div className="mt-3 mb-9 text-muted">{text}</div>
         {children}
         <p className="mt-14 text-xs text-muted">Need help? <Link to="/contact" className="underline underline-offset-2">Contact the institute</Link></p>
-        <p className="mt-6 text-xs text-muted"><Link to="/privacy" className="hover:underline">Privacy notice</Link></p>
+        <p className="mt-6 text-xs text-muted"><Link to="/privacy" className="hover:underline">Privacy notice</Link> · <Link to="/terms" className="hover:underline">Terms and conditions</Link></p>
       </div>
     </main>
     <aside className="hidden bg-navy px-16 py-40 text-white lg:block">

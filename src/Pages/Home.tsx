@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, GraduationCap, HeartHandshake, MessageCircle
 import { Link } from "react-router-dom"
 import founder from "../assets/founder.webp"
 import community from "../assets/community.jpg"
+import sermon from "../assets/sermon.jpg"
 import ContactForm from "../components/ContactForm"
 import { Accent, Btn, CallToAction, Eyebrow, Heading, Photo, RichText } from "../components/ui"
 import { nextCohort, useCatalogue } from "../lib/catalogue"
@@ -10,15 +11,16 @@ import { cleanTitle, clip, plain, slugify, useEntries } from "../lib/contentful"
 import type { JoinLink, Named, Titled } from "../lib/contentful"
 import { fmtDay, two } from "../lib/format"
 
+const flags = import.meta.glob<string>("../assets/flags/*.jpg", { eager: true, import: "default", query: "?url" })
 const LIVE = "https://zoom.us/j/3091650498"
 const services = [
   ["Grace Hour: Strictly Prophetic", "Monday to Sunday", "10.00pm (EAT), 9.00pm (SAST), 8.00pm (BST), 7.00pm (GMT), 3.00pm (EDT), 2.00pm (CDT)"],
   ["Sunday morning service", "Global online service", "9.30am (EAT), 8.30am (SAST), 7.30am (BST), 6.30am (GMT), 2.30am (EDT), 1.30am (CDT)"],
   ["Sunday evening service", "Global online service", "10.00pm (EAT), 9.00pm (SAST), 8.00pm (BST), 7.00pm (GMT), 3.00pm (EDT), 2.00pm (CDT)"],
 ]
-const countries = [["Botswana", "bw"], ["Canada", "ca"], ["Germany", "de"], ["Ghana", "gh"], ["India", "in"], ["Kenya", "ke"], ["Nigeria", "ng"],
-  ["Sierra Leone", "sl"], ["South Africa", "za"], ["St Vincent", "vc"], ["United Arab Emirates", "ae"], ["United Kingdom", "gb"],
-  ["United States", "us"], ["Zambia", "zm"], ["Zimbabwe", "zw"]]
+const countries = [["Botswana", "botswana"], ["Canada", "canada"], ["Germany", "germany"], ["Ghana", "ghana"], ["India", "india"], ["Kenya", "kenya"], ["Nigeria", "nigeria"],
+  ["Sierra Leone", "siera-leone"], ["South Africa", "south-Africa"], ["St Vincent", "st-vincent"], ["United Arab Emirates", "united-arab-emirates"], ["United Kingdom", "united-kingdom"],
+  ["United States", "united-states"], ["Zambia", "zambia"], ["Zimbabwe", "zimbabwe"]]
 
 const Hero = () => (
   <section className="bg-navy text-white lg:grid lg:grid-cols-[1.47fr_1fr]">
@@ -163,7 +165,7 @@ const LiveServices = () => (
       <ul className="mt-5 grid grid-cols-3 gap-x-5 gap-y-6 sm:grid-cols-5 lg:grid-cols-8">
         {countries.map(([name, code]) => (
           <li key={code} className="text-xs text-sky-soft">
-            <span className="mb-2 flex h-10 items-center"><img src={`https://flagcdn.com/h80/${code}.png`} alt="" loading="lazy" className="h-9 w-auto rounded-sm" /></span>{name}
+            <span className="mb-2 flex h-10 items-center"><img src={flags[`../assets/flags/${code}.jpg`]} alt="" loading="lazy" className="h-9 w-auto rounded-sm" /></span>{name}
           </li>
         ))}
       </ul>
@@ -212,7 +214,7 @@ function Sermon() {
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
         ) : (
           <button type="button" onClick={() => setPlaying(true)} aria-label={`Play sermon: ${title}`} className="group relative h-full w-full">
-            <img src="https://i.ytimg.com/vi/y_UVGBUMSLo/mqdefault.jpg" alt="" loading="lazy" className="h-full w-full object-contain" />
+            <img src={sermon} alt="" loading="lazy" className="h-full w-full object-contain" />
             <span className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-royal shadow-lg transition-transform group-hover:scale-105"><Play className="ml-1 fill-current" /></span>
           </button>
         )}

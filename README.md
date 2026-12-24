@@ -1,121 +1,54 @@
-# DOM International Website
+# DOM International website
 
-Official website for **David Owusu Ministries International** - "Maximizing Potentials, Raising Leaders."
+Website and learning portal for **David Owusu Ministries International**: "Maximizing Potentials, Raising Leaders."
 
-## Overview
+Live site: https://davidowusuministries.co.uk
 
-DOM International is an interdenominational religious organization led by Apostle David Owusu (IFP), with a global presence across 15+ countries. This website serves as the central hub for ministry information, educational programs, events, and community engagement.
+## What it does
 
-## Features
+- **Public website:** ministry information, departments, events, blog, live services and DOM Institute courses. Content editors manage it in Contentful.
+- **Forms:** contact and prayer requests, membership, school registration and course applications. They are saved in Supabase, shown in the administrator inbox and announced by email.
+- **Institute portal (`/portal`):** students follow their courses and progress, teachers share resources and record progress, administrators handle messages, admissions, courses, accounts and graduation.
 
-### 🌍 Global Ministry Platform
-- **Live Services**: Daily "Grace Hour: Strictly Prophetic" sessions
-- **Multi-timezone Support**: Services accessible across EAT, SAST, BST, GMT, EDT, CDT
-- **Global Presence**: Active in 15+ countries including Ghana, Nigeria, UK, US, Canada, and more
+## Technology
 
-### 📚 DOM Institute
-- **School of Strategic Planning**: Financial and strategic planning education
-- **School of Purpose**: Life purpose discovery and development
-- **School of Deliverance**: Spiritual deliverance ministry training
-- **School of Prophets**: Prophetic ministry development
+React 19 and TypeScript, Vite, Tailwind CSS 4 and React Router 7. Supabase provides the database, sign-in, private files and Edge Functions. Contentful holds public content, Resend sends email and Vercel hosts the site.
 
-### 🎯 Core Sections
-- **Home**: Hero section with live service information and global presence
-- **About**: Organization mission, values, and leadership information
-- **Departments**: Various ministry departments with detailed descriptions
-- **Events**: Upcoming and past ministry events
-- **Blog**: Articles, teachings, and ministry insights
-- **Contact**: Contact information and inquiry forms
-- **Membership**: Community membership registration
-
-## Technology Stack
-
-- **Frontend**: React 19.1.1 with TypeScript
-- **Build Tool**: Vite 7.1.2
-- **Styling**: Tailwind CSS 4.1.12
-- **Routing**: React Router DOM 6.30.1
-- **CMS**: Contentful for dynamic content management
-- **Icons**: Lucide React
-- **Rich Text**: Contentful Rich Text React Renderer
-
-## Project Structure
+## Project structure
 
 ```
-DOM/
-├── client/                 # React frontend application
-│   ├── src/
-│   │   ├── Pages/         # Route components (Home, About, etc.)
-│   │   ├── components/    # Reusable UI components
-│   │   │   └── Institute/ # DOM Institute registration forms
-│   │   ├── lib/          # Utilities (Contentful client)
-│   │   └── assets/       # Static assets
-│   ├── public/           # Public assets
-│   └── package.json      # Dependencies and scripts
-└── README.md            # This file
+src/
+  Pages/        public pages, including Privacy and Terms
+  components/   shared interface pieces and website forms
+  portal/       student, teacher and administrator workspaces
+  lib/          Supabase, Contentful, formatting and shared types
+supabase/
+  migrations/   database tables and access rules
+  functions/    server code: content, apply, alert, admin
+  templates/    emails to paste into Supabase Auth
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-- Node.js 18+ or 20.x
-- npm 9.x or higher
-- Contentful account with API keys
+Use Node.js 22 (at least 20.19).
 
-### Installation
+```bash
+npm install
+npm run dev
+```
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd DOM
-   ```
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are optional: the app defaults to the DOM project. Set both in `.env` to use a different Supabase project. A local copy using the defaults sends real forms to the live database.
 
-2. **Install dependencies**
-   ```bash
-   cd client
-   npm install
-   ```
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Type-check and build for production |
+| `npm run lint` | Run ESLint |
+| `npm run test:ci` | Type-check, lint and build |
 
-3. **Environment Setup**
-   Create a `.env` file in the `client` directory:
-   ```env
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
-   ```
+## Content (Contentful)
 
-4. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open in browser**
-   Navigate to `http://localhost:5173`
-
-## Available Scripts
-
-In the `client` directory:
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## Content Management
-
-The website uses **Contentful CMS** for dynamic content management:
-
-### Content Types
-- `about` - Organization information and mission
-- `mission` - Mission statements and values
-- `domInstitute` - Educational program details
-- `blog` - Blog posts and articles
-- `events` - Event listings and details
-- `departments` - Ministry department information
-
-### Content Flow
-1. Content is created/updated in Contentful CMS
-2. Website fetches content via Contentful API
-3. Rich text content is rendered using React components
-4. Images are optimized and served via Contentful CDN
+The `content` Edge Function reads these types, so the Contentful token never reaches the browser: `about`, `blog`, `department`, `domInstitute`, `events`, `joiningLinkHome`, `mission`, `testimonals` and `values`. Published changes appear within a few minutes.
 
 ## Institute portal and website messages (Supabase)
 
@@ -153,9 +86,20 @@ Set these in Supabase > Edge Functions > Secrets. They never reach the browser.
 | `RESEND_API_KEY` | Resend key with sending access only |
 | `EMAIL_FROM` | `DOM Institute <admissions@your-verified-domain>` |
 | `EMAIL_REPLY_TO` | Optional address for replies |
-| `SITE_URL` | Live website address, used for links and the logo in emails |
 
 Sign-in emails (password reset and security notices) are sent by Supabase Auth through Resend SMTP: see `supabase/templates/README.md`.
+
+## Legal and privacy
+
+The privacy notice (`src/Pages/Privacy.tsx`) and terms (`src/Pages/Terms.tsx`) describe what the site really does. Keep them true:
+
+- When either page changes, update `LEGAL_DATE` in `src/lib/legal.ts`. That date is stored with each website form as a record of consent.
+- Before adding analytics, advertising, payments, a new service provider or a new form field, update the privacy notice. Analytics or advertising also need a cookie choice.
+- Fonts, flags and the sermon picture are served from this site so visitors are not exposed to other companies on page load. Keep it that way.
+- Get written permission before publishing anyone's testimony, name or picture, especially about health or children.
+- Answer privacy requests within one month. An administrator can find a person's records by email in the portal.
+
+These pages lower risk but are not legal advice and cannot prevent every claim. A qualified lawyer should review them, especially the legal entity details, governing law, retention periods and country-specific duties.
 
 ## Live Services
 
@@ -193,83 +137,18 @@ DOM International operates in:
 - 🇿🇲 Zambia
 - 🇿🇼 Zimbabwe
 
-## 🚀 Production Deployment
+## Deployment
 
-### Available Scripts for Production
+Vercel publishes `main` automatically, and every pull request gets a preview. Security headers are in `vercel.json`; keep `netlify.toml` and `nginx.conf` in step if you use those hosts.
 
-- `npm run test:ci` - Full CI test suite (type check, lint, build)
-- `npm run build` - Build optimized production bundle
-- `npm run preview` - Preview production build locally
+GitHub Actions runs type-checking, linting, a build and a dependency audit on each pull request.
 
-### Deployment Options
+Database migrations and Edge Functions are not deployed by Vercel. Apply them to Supabase separately.
 
-#### 1. Netlify (Recommended)
-```bash
-# Connect your GitHub repository to Netlify
-# Netlify will automatically build and deploy
-# Configuration: netlify.toml
-```
+## Licence
 
-#### 2. Vercel
-```bash
-# Connect your GitHub repository to Vercel
-# Vercel will automatically build and deploy
-# Configuration: vercel.json
-```
-
-#### 3. Docker
-```bash
-# Build and run with Docker
-docker build -t dom-web .
-docker run -p 80:80 dom-web
-
-# Or use docker-compose
-docker-compose up -d
-```
-
-### Environment Variables for Production
-
-Set these in your deployment platform:
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
-```
-
-### CI/CD Pipeline
-
-The project includes a comprehensive GitHub Actions workflow:
-
-- **Automated Testing**: Type checking, linting, building
-- **Multi-Node Testing**: Tests on Node.js 18.x and 20.x
-- **Security Scanning**: npm audit and Snyk vulnerability checks
-- **Performance Monitoring**: Lighthouse CI integration
-- **Automated Deployment**: Staging and production deployments
-
-### Performance & Security
-
-- **Security Headers**: CSP, HSTS, X-Frame-Options
-- **Asset Optimization**: Gzip compression, cache headers
-- **Performance Monitoring**: Lighthouse CI with performance budgets
-- **Health Checks**: Docker health checks and monitoring endpoints
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is proprietary software belonging to David Owusu Ministries International.
+Proprietary. Copyright David Owusu Ministries International. All rights reserved.
 
 ## Contact
 
-- **Website**: [DOM International](https://davidowusuministries.co.uk/)
-- **Email**: Contact through website contact form
-- **Zoom Services**: Meeting ID 3091650498
-
----
-
-*"Maximizing Potentials, Raising Leaders" - David Owusu Ministries International*
+info@davidowusuministries.co.uk
