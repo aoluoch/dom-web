@@ -78,8 +78,8 @@ DOM/
 3. **Environment Setup**
    Create a `.env` file in the `client` directory:
    ```env
-   VITE_CONTENTFUL_SPACE_ID=your_contentful_space_id
-   VITE_CONTENTFUL_ACCESS_TOKEN=your_contentful_access_token
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
    ```
 
 4. **Start development server**
@@ -116,6 +116,45 @@ The website uses **Contentful CMS** for dynamic content management:
 2. Website fetches content via Contentful API
 3. Rich text content is rendered using React components
 4. Images are optimized and served via Contentful CDN
+
+## Institute portal and website messages (Supabase)
+
+Public content stays in Contentful. Forms, applications, accounts and course progress live in Supabase.
+
+- `supabase/migrations`: tables, row level security, private file storage
+- `supabase/functions/admin`: the only code that uses the secret key (issues accounts, sends email)
+- `src/portal`: student, teacher and administrator workspaces at `/portal`
+
+Every access rule is enforced in the database. Staff see no records until they pass two-step verification.
+Only the publishable key belongs in this app; never add the secret or `service_role` key.
+
+### Create the first administrator
+
+1. In Supabase, open Authentication > Users > Add user, and set your own email and password (tick "Auto confirm").
+2. In the SQL editor run: `select private.make_admin('you@example.org', 'Your Name');`
+3. Sign in at `/portal` and set up two-step verification. Create everyone else from People & access.
+
+### Authentication settings to review in Supabase
+
+- Turn off "Allow new users to sign up". (Self-made accounts have no access, but there is no reason to allow them.)
+- Minimum password length 12, and turn on leaked password protection if your plan has it.
+- Site URL: your live address. Redirect URLs: `https://your-site/portal`.
+- Custom SMTP, so "Forgot password" emails reach everyone.
+
+### Edge Function secrets
+
+Set these in Supabase > Edge Functions > Secrets. They never reach the browser.
+
+| Secret | Value |
+|---|---|
+| `CONTENTFUL_SPACE_ID` | Contentful space ID. **The website shows no content without it.** |
+| `CONTENTFUL_ACCESS_TOKEN` | Contentful Delivery API token |
+| `RESEND_API_KEY` | Resend key with sending access only |
+| `EMAIL_FROM` | `DOM Institute <admissions@your-verified-domain>` |
+| `EMAIL_REPLY_TO` | Optional address for replies |
+| `SITE_URL` | Live website address, used for links and the logo in emails |
+
+Sign-in emails (password reset and security notices) are sent by Supabase Auth through Resend SMTP: see `supabase/templates/README.md`.
 
 ## Live Services
 
@@ -191,8 +230,8 @@ docker-compose up -d
 
 Set these in your deployment platform:
 ```env
-VITE_CONTENTFUL_SPACE_ID=your_space_id
-VITE_CONTENTFUL_ACCESS_TOKEN=your_access_token
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 ```
 
 ### CI/CD Pipeline

@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { globalIgnores } from 'eslint/config'
 
 export default tseslint.config([
-  globalIgnores(['dist']),
+  // Edge functions run on Deno, not in this project's toolchain.
+  globalIgnores(['dist', 'supabase/functions']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,5 +20,10 @@ export default tseslint.config([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+  },
+  {
+    // Portal modules keep small helpers beside their components; this rule only affects hot reload.
+    files: ['src/portal/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])
