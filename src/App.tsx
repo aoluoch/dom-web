@@ -21,8 +21,18 @@ import School from "./Pages/School"
 const Portal = lazy(() => import("./portal/Portal"))
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }) }, [pathname])
+  const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    // Section links such as /institute#schools. Content above can still be loading, so settle once more.
+    const section = () => (/^#[a-z]+$/.test(hash) ? document.getElementById(hash.slice(1)) : null)
+    if (!section()) { window.scrollTo({ top: 0, behavior: "instant" }); return }
+    section()?.scrollIntoView()
+    const again = setTimeout(() => section()?.scrollIntoView(), 900)
+    const cancel = () => clearTimeout(again)
+    window.addEventListener("wheel", cancel, { once: true })
+    window.addEventListener("touchstart", cancel, { once: true })
+    return () => { cancel(); window.removeEventListener("wheel", cancel); window.removeEventListener("touchstart", cancel) }
+  }, [pathname, hash, key])
   return null
 }
 const Website = () => (

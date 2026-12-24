@@ -40,7 +40,7 @@ export default function Institute() {
               <span className="mt-4 font-display text-[28px]">{s.title}</span>
               <span className={`mt-3 mb-6 max-w-lg text-sm leading-relaxed ${s.cohort ? "text-sky-soft" : "text-muted"}`}>{s.summary}</span>
               <span className={`mt-auto text-xs ${s.cohort ? "text-gold" : "text-muted"}`}>{s.cohort ? `${s.cohort.name} · Starts ${fmtDay(s.cohort.starts_on)}` : "New intake dates to be announced"}</span>
-              <span className={`mt-3 text-[13px] font-semibold ${s.cohort ? "" : "text-royal"}`}>{s.cohort ? "View course & apply →" : "Register your interest →"}</span>
+              <span className={`mt-4 self-start rounded-md px-5 py-3 text-sm font-semibold ${s.cohort ? "bg-gold text-navy" : "bg-action text-white"}`}>{s.cohort ? "View course & apply →" : "Register your interest →"}</span>
             </Link>
           ))}
         </div>

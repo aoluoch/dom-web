@@ -10,13 +10,8 @@ export default function Membership() {
     <>
       <PageHero crumb={<Crumbs here="Membership" />} eyebrow="Join DOM" title={<>Your journey.<br />Our community.</>} intro="Take a step toward connection, discipleship and a shared purpose."
         aside={<img src={community} alt="Worshippers with raised hands" width={1599} height={900} className="h-auto w-full rounded-lg" />}>
-        <Btn to="#join" tone="gold">Connect with DOM ↓</Btn>
+        <Btn to="#join" tone="gold">Fill in the form ↓</Btn>
       </PageHero>
-      <section className="wrap grid gap-8 py-12 md:grid-cols-3">
-        {[["Belong", "Connect with a community of believers who share a heart for faith and purpose."], ["Grow", "Deepen your walk through prayer, teaching and discipleship."], ["Serve", "Discover ways to use your gifts to make a difference in your community."]].map(([t, d]) => (
-          <div key={t}><Accent /><h2 className="text-xl font-semibold">{t}</h2><p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{d}</p></div>
-        ))}
-      </section>
       <section id="join" className="scroll-mt-24 bg-mist">
         <div className="wrap grid items-start gap-10 py-12 lg:grid-cols-[360px_1fr] lg:gap-20">
           <div>
@@ -48,6 +43,11 @@ export default function Membership() {
             </WebsiteForm>
           </div>
         </div>
+      </section>
+      <section className="wrap grid gap-8 py-12 md:grid-cols-3">
+        {[["Belong", "Connect with a community of believers who share a heart for faith and purpose."], ["Grow", "Deepen your walk through prayer, teaching and discipleship."], ["Serve", "Discover ways to use your gifts to make a difference in your community."]].map(([t, d]) => (
+          <div key={t}><Accent /><h2 className="text-xl font-semibold">{t}</h2><p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{d}</p></div>
+        ))}
       </section>
       <section className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_1.6fr]">
         <div><Eyebrow>What happens next</Eyebrow><Heading className="mt-2">A simple next step.</Heading><p className="mt-3 text-muted">A connection begins with a conversation.</p></div>

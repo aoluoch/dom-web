@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react"
-import { isConfigured, supabase, unwrap } from "./supabase"
+import { supabase, unwrap } from "./supabase"
 import type { Cohort, Course, Topic } from "./types"
 
 export type CatalogueCourse = Course & { course_topics: Topic[]; cohorts: Cohort[] }
 
 let request: Promise<CatalogueCourse[]> | null = null
 async function load(): Promise<CatalogueCourse[]> {
-  if (!isConfigured) return []
   const rows = unwrap(await supabase.from("courses").select("*, course_topics(*), cohorts(*)").eq("status", "published")) as CatalogueCourse[]
   for (const c of rows) {
     c.course_topics.sort((a, b) => a.position - b.position)
