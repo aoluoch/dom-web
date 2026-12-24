@@ -40,7 +40,6 @@ export default function Footer() {
             <Item to="/institute#schools">Register for a School</Item>
             <Item to="/blog">Blog</Item>
             <Item to="/events">Events</Item>
-            <Item to="https://grace-arena.vercel.app/">Book an Appointment</Item>
             <Item to="/about">About DOM</Item>
             <Item to="/contact">Get In Touch</Item>
           </Column>

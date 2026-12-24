@@ -123,6 +123,7 @@ Public content stays in Contentful. Forms, applications, accounts and course pro
 
 - `supabase/migrations`: tables, row level security, private file storage
 - `supabase/functions/admin`: the only code that uses the secret key (issues accounts, sends email)
+- `supabase/functions/alert`: emails every active administrator when a form or application arrives (30 an hour at most)
 - `src/portal`: student, teacher and administrator workspaces at `/portal`
 
 Every access rule is enforced in the database. Staff see no records until they pass two-step verification.
