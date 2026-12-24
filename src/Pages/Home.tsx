@@ -234,8 +234,7 @@ function Sermon() {
 function Testimonials() {
   const { items = [] } = useEntries<Named>("testimonals")
   const [at, setAt] = useState(0)
-  const current = items[at]
-  if (!current) return null
+  if (!items.length) return null
   const go = (step: number) => setAt((at + step + items.length) % items.length)
   return (
     <section className="bg-mist">
@@ -248,13 +247,18 @@ function Testimonials() {
             <button type="button" aria-label="Next testimonial" onClick={() => go(1)} className="rounded-md bg-white p-3 hover:bg-ice"><ChevronRight size={18} /></button>
           </div>
         </div>
-        <figure aria-live="polite" className="grid items-center gap-8 rounded-lg bg-white p-7 md:grid-cols-[260px_1fr] md:p-10">
-          <Photo asset={current.fields.image} width={520} alt={current.fields.name} maxHeight={340} />
-          <div>
-            <blockquote className="text-[17px] leading-relaxed text-muted">“{plain(current.fields.description)}”</blockquote>
-            <figcaption className="mt-5 font-semibold">{current.fields.name}</figcaption>
-          </div>
-        </figure>
+        {/* Every card shares one grid cell, so all of them are as tall as the longest story. */}
+        <div aria-live="polite" className="grid">
+          {items.map(({ fields }, i) => (
+            <figure key={i} className={`col-start-1 row-start-1 grid content-center items-center gap-8 rounded-lg bg-white p-7 md:grid-cols-[260px_1fr] md:p-10 ${i === at ? "" : "invisible"}`}>
+              <Photo asset={fields.image} width={520} alt={fields.name} maxHeight={300} className="h-[300px]" />
+              <div>
+                <blockquote className="text-[17px] leading-relaxed text-muted">“{plain(fields.description)}”</blockquote>
+                <figcaption className="mt-5 font-semibold">{fields.name}</figcaption>
+              </div>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   )

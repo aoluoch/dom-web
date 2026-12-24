@@ -3,6 +3,8 @@
 Paste each file into Supabase > Authentication > Emails. Set up custom SMTP first: on the free plan the templates are locked until you do.
 Turn each security notification on as well as pasting it. Turn off click tracking in Resend, because it breaks these links.
 
+The emails say their links and codes last 1 hour. Supabase enforces this: set **Email OTP Expiration** to `3600` seconds in Authentication > Sign In / Providers > Email. If you change it, change the wording in these files too.
+
 | Group | Template in Supabase | Subject | File |
 |---|---|---|---|
 | Authentication | Reset password | `Choose a new password for your DOM Institute portal` | [reset-password.html](reset-password.html) |

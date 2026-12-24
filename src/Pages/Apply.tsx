@@ -44,7 +44,7 @@ export default function Apply() {
             <p className="mt-4 text-muted">Application <strong className="text-navy">{receipt.application_no}</strong> · {course.title}, {cohort.name}</p>
             <div className="mt-7 rounded-lg bg-warn-soft p-5">
               <h2 className="font-semibold text-warn">Save your private link now</h2>
-              <p className="mt-2 text-sm text-warn">This is how you follow your application and accept your offer. Anyone with the link can respond for you, and we cannot show it again.{emailed && " We have emailed you a copy too."}</p>
+              <p className="mt-2 text-sm text-warn">This is how you follow your application and accept your offer. Anyone with the link can respond for you, and we cannot show it again. It expires in 90 days, or when admissions send you a newer link.{emailed && " We have emailed you a copy too."}</p>
               <p className="mt-4 rounded bg-white p-3 text-xs break-all">{link}</p>
             </div>
             <div className="mt-6 flex flex-wrap gap-4">
