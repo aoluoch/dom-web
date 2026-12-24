@@ -16,6 +16,7 @@ import Institute from "./Pages/Institute"
 import Membership from "./Pages/Membership"
 import Privacy from "./Pages/Privacy"
 import School from "./Pages/School"
+import Terms from "./Pages/Terms"
 
 // Visitors to the public site never download the portal.
 const Portal = lazy(() => import("./portal/Portal"))
@@ -64,6 +65,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/membership" element={<Membership />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

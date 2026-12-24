@@ -110,7 +110,7 @@ export default function Apply() {
                 <legend className="float-left mb-4 w-full text-xl font-semibold">03&ensp;Review &amp; consent</legend>
                 <label className="clear-both flex items-start gap-3 text-sm text-muted">
                   <input type="checkbox" required className="mt-1 h-4 w-4 shrink-0" />
-                  <span>I confirm my details are accurate and agree to the <Link to="/privacy" target="_blank" className="text-royal underline underline-offset-2">privacy notice</Link> and to receive updates about this application. *</span>
+                  <span>I confirm my details are accurate. I agree that DOM may use them, including the faith information I share, to consider my application and send me updates about it. I have read the <Link to="/privacy" target="_blank" className="text-royal underline underline-offset-2">privacy notice</Link> and accept the <Link to="/terms" target="_blank" className="text-royal underline underline-offset-2">terms</Link>. If I am under 18, my parent or guardian agrees. *</span>
                 </label>
               </fieldset>
             </div>

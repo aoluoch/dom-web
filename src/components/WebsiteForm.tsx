@@ -1,6 +1,8 @@
 import { useState } from "react"
 import type { FormEvent, ReactNode } from "react"
 import { CheckCircle2 } from "lucide-react"
+import { Link } from "react-router-dom"
+import { LEGAL_DATE } from "../lib/legal"
 import { submitForm } from "../lib/supabase"
 import type { FormSubmission } from "../lib/supabase"
 import { Btn, Notice } from "./ui"
@@ -22,7 +24,11 @@ export default function WebsiteForm({ build, submitLabel, done, children, classN
     setState("sending")
     try {
       // Hidden from people; only automated senders fill it in.
-      if (!website) await submitForm(build(values))
+      if (!website) {
+        delete values.consent
+        const form = build(values)
+        await submitForm({ ...form, data: { ...form.data, "Privacy consent": `Agreed to the notice and terms dated ${LEGAL_DATE}` } })
+      }
       setState("sent")
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your message was not sent. Please try again.")
@@ -46,6 +52,10 @@ export default function WebsiteForm({ build, submitLabel, done, children, classN
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-muted sm:col-span-2">
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0" />
+        <span>I agree that DOM may use these details, including any faith, health or prayer information I share, to respond to me. I have read the <Link to="/privacy" target="_blank" className="text-royal underline underline-offset-2">privacy notice</Link> and accept the <Link to="/terms" target="_blank" className="text-royal underline underline-offset-2">terms</Link>. If I am under 18, my parent or guardian agrees. *</span>
+      </label>
       {error && <div className="sm:col-span-2"><Notice bad>{error}</Notice></div>}
       <div className="sm:col-span-2">
         <Btn type="submit" tone="action" disabled={state === "sending"} className="w-full sm:w-auto sm:min-w-60">
