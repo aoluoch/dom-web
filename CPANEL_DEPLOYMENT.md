@@ -51,8 +51,8 @@ If your app uses Contentful or other APIs:
 1. In cPanel, go to **Node.js App** (if available) or create a `.env` file
 2. Add your environment variables:
    ```
-   VITE_CONTENTFUL_SPACE_ID=your_space_id
-   VITE_CONTENTFUL_ACCESS_TOKEN=your_access_token
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
    ```
 
 ### Step 4: Configure Domain (if using subdirectory)
