@@ -65,6 +65,20 @@ async function deliver(mail: Email) {
   }
 }
 
+/** For emails that follow a change already made: a failed email must not look like a failed change. */
+async function tryDeliver(mail: Email) {
+  try { return await sendEmail(mail); } catch (e) {
+    console.error(e);
+    return false;
+  }
+}
+
+const signInDetails = (email: string, password: string): Pick<Email, "details" | "button" | "note"> => ({
+  details: [["Email address", email], ["Temporary password", password]],
+  button: { label: "Sign in to the portal", path: "/portal" },
+  note: `This password expires in ${TEMP_PASSWORD_HOURS} hours, and you will choose your own when you first sign in. If it expires, ask admissions for a new one. Keep this email private.`,
+});
+
 const str = (v: unknown, max: number, label: string) => {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s || s.length > max) throw new UserError(`${label} is missing or too long.`);
@@ -83,7 +97,8 @@ const actions: Record<string, (body: Body, adminId: string) => Promise<Body>> = 
   },
 
   async issue_student(b) {
-    const app = must(await service.from("applications").select("*").eq("id", str(b.application_id, 40, "Application")).maybeSingle());
+    const app = must(await service.from("applications").select("*, cohorts(name, courses(title))")
+      .eq("id", str(b.application_id, 40, "Application")).maybeSingle()) as any;
     if (app.status !== "accepted") throw new UserError("Only accepted offers can receive portal access.");
     const existing = (await service.from("profiles").select("id, role, status").eq("email", app.email).maybeSingle()).data;
     if (existing && existing.role !== "student") throw new UserError("This email already belongs to a staff account.");
@@ -98,11 +113,28 @@ const actions: Record<string, (body: Body, adminId: string) => Promise<Body>> = 
     }
     const { error: statusError } = await service.from("applications").update({ status: "enrolled" }).eq("id", app.id);
     if (statusError) throw new Error(statusError.message);
-    return { entity_id: account.id, password: account.password };
+
+    const course = app.cohorts.courses.title, cohort = app.cohorts.name;
+    const mail = { to: app.email, eyebrow: `${course} · ${cohort}` };
+    const emailed = await tryDeliver(account.password
+      ? {
+        ...mail, subject: `Your student portal sign-in details · ${course}`, heading: "Welcome to DOM Institute.",
+        paragraphs: [`Dear ${app.first_name},`, `Your place in ${course}, ${cohort} is confirmed and your student portal account is ready. Use the details below to sign in.`],
+        ...signInDetails(app.email, account.password),
+      }
+      : {
+        ...mail, subject: `You have been added to ${course}`, heading: "Your new course is ready.",
+        paragraphs: [`Dear ${app.first_name},`, `Your place in ${course}, ${cohort} is confirmed and the course is now in your student portal. Sign in with your usual email and password.`],
+        button: { label: "Open the portal", path: "/portal" },
+        note: "Forgotten your password? Choose \"Forgot password?\" on the sign-in page.",
+      });
+    // Once emailed, the password has no reason to reach the administrator's screen.
+    return { entity_id: account.id, emailed, existing: !!existing, password: emailed ? null : account.password };
   },
 
   async reset_password(b, adminId) {
     const id = notSelf(b.user_id, adminId);
+    const person = must(await service.from("profiles").select("email, full_name, role").eq("id", id).maybeSingle());
     const password = temporaryPassword();
     const { error } = await service.auth.admin.updateUserById(id, { password });
     if (error) throw new UserError(error.message);
@@ -110,7 +142,13 @@ const actions: Record<string, (body: Body, adminId: string) => Promise<Body>> = 
     const { error: lockError } = await service.from("profiles")
       .update({ must_change_password: true, temp_password_expires_at: expiry() }).eq("id", id);
     if (lockError) throw new Error(lockError.message);
-    return { entity_id: id, password };
+    // Staff passwords are still passed on by hand.
+    const emailed = person.role === "student" && await tryDeliver({
+      to: person.email, subject: "Your new temporary password · DOM Institute", eyebrow: "Your student portal", heading: "A new temporary password.",
+      paragraphs: [`Dear ${person.full_name},`, "Admissions have issued a new temporary password for your student portal account. Your previous password no longer works."],
+      ...signInDetails(person.email, password),
+    });
+    return { entity_id: id, emailed, password: emailed ? null : password };
   },
 
   async reset_two_step(b, adminId) {
