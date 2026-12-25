@@ -396,48 +396,53 @@ function Cohorts({ course, teachers, onChanged }: { course: EditorCourse; teache
 
 // ------------------------------------------------------------------ people
 type Waiting = Application & { cohorts: { name: string; courses: { title: string } } }
+interface Issued { password: string | null; emailed?: boolean; existing?: boolean }
+const issuedNote = (done: string, email: string) => ({ emailed, existing }: Issued) =>
+  existing ? `${done} They already had an account, so they keep their current password. ${emailed ? `We emailed ${email} to let them know.` : `No email was sent, so please let ${email} know.`}`
+    : emailed ? `${done} We emailed the sign-in details to ${email}.`
+      : `${done} No email was sent, so copy the temporary password below and pass it on to ${email}.`
+
 export function People() {
   const me = useProfile()
   const [filter, setFilter] = useState("")
   const [search, setSearch] = useState("")
-  const [secret, setSecret] = useState<{ email: string; password: string | null }>()
+  const [secret, setSecret] = useState<{ email: string; password: string }>()
   const { busy, run, status } = useAction()
   const { data, error, reload } = useLoad(async () => {
     const [people, waiting] = await Promise.all([supabase.from("profiles").select("*").order("full_name"), supabase.from("applications").select("*, cohorts(name, courses(title))").eq("status", "accepted").order("responded_at")])
     return { people: unwrap(people) as Profile[], waiting: unwrap(waiting) as Waiting[] }
   })
-  /** The password exists only in this response: it is never stored or shown again. */
-  const issue = (email: string, action: string, payload: object, done: string) => run(async () => {
+  /** Students are emailed their password. It comes back here only for staff, or when that email could not be sent, and is never shown again. */
+  const issue = (email: string, action: string, payload: object, note: (issued: Issued) => string) => run(async () => {
     setSecret(undefined)
-    const { password } = await adminAction<{ password: string | null }>(action, payload)
-    setSecret({ email, password })
+    const issued = await adminAction<Issued>(action, payload)
+    if (issued.password) setSecret({ email, password: issued.password })
     await reload()
-    return done
+    return note(issued)
   })
   const simple = (action: string, payload: object, done: string) => run(async () => { await adminAction(action, payload); await reload(); return done })
   const createStaff = (e: FormEvent<HTMLFormElement>) => {
     const v = formValues(e)
     const form = e.currentTarget
-    void issue(v.email, "create_staff", v, "Staff account created.").then((ok) => ok && form.reset())
+    void issue(v.email, "create_staff", v, () => "Staff account created.").then((ok) => ok && form.reset())
   }
   if (!data) return <State error={error} />
   const people = data.people.filter((p) => (!filter || p.role === filter) && `${p.full_name} ${p.email}`.toLowerCase().includes(search.toLowerCase()))
   return (
     <>
-      <PageTitle eyebrow="People & access / Admin-issued accounts" title="Welcome accepted students securely." text="Issue a temporary password only after the student’s offer has been accepted." />
+      <PageTitle eyebrow="People & access / Admin-issued accounts" title="Welcome accepted students securely." text="Once an offer is accepted, issue access here and we email the student their sign-in details." />
       <div className="space-y-6">
         {status}
         {secret && (
           <Card title={`Sign-in details for ${secret.email}`} action={<button type="button" onClick={() => setSecret(undefined)} className="text-xs font-semibold text-royal hover:underline">I’ve passed it on — hide</button>}>
-            {secret.password ? <><CopyBox label="Temporary password · shown once" value={secret.password} /><p className="mt-4 text-sm leading-relaxed text-muted">It expires in 24 hours and must be changed at first sign-in at {location.host}/portal. Pass it on privately, ideally by phone or a direct message, not in the same email as the username.</p></>
-              : <p className="text-sm text-muted">This student already has an account, so they were added to the new cohort and keep their current password.</p>}
+            <CopyBox label="Temporary password · shown once" value={secret.password} /><p className="mt-4 text-sm leading-relaxed text-muted">It expires in 24 hours and must be changed at first sign-in at {location.host}/portal. Pass it on privately, ideally by phone or a direct message, not in the same email as the username.</p>
           </Card>
         )}
         <Card title="Issue student portal access">
           {!data.waiting.length ? <Empty>No accepted offers are waiting for access.</Empty> : <ul className="divide-y divide-line">{data.waiting.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
               <div className="min-w-0"><p className="font-semibold">{a.first_name} {a.last_name}</p><p className="mt-1 text-xs break-all text-muted">{a.email}</p><p className="mt-2 text-xs text-good">✓ Offer accepted {a.responded_at && fmtDate(a.responded_at)} · {a.application_no} · {a.cohorts.courses.title} / {a.cohorts.name}</p></div>
-              <Btn tone="action" disabled={busy} onClick={() => void issue(a.email, "issue_student", { application_id: a.id }, "Portal access issued.")}>Issue student credentials →</Btn>
+              <Btn tone="action" disabled={busy} onClick={() => void issue(a.email, "issue_student", { application_id: a.id }, issuedNote("Portal access issued.", a.email))}>Issue access and email details →</Btn>
             </li>
           ))}</ul>}
         </Card>
@@ -451,7 +456,7 @@ export function People() {
                 {p.status === "suspended" ? <Badge tone="red">Suspended</Badge> : p.must_change_password ? <Badge tone="gold">{p.temp_password_expires_at && Date.parse(p.temp_password_expires_at) < Date.now() ? "Password expired" : "First sign-in pending"}</Badge> : <Badge tone="green">Active</Badge>}
                 {p.id !== me.id && <details className="relative"><summary className="cursor-pointer rounded-md px-3 py-2 text-xs font-semibold text-royal hover:bg-mist">Manage</summary>
                   <div className="absolute right-0 z-10 mt-1 grid w-60 gap-1 rounded-lg border border-line bg-white p-2 shadow-xl">
-                    <Btn tone="light" disabled={busy} onClick={() => confirm(`Issue a new temporary password for ${p.full_name}? Their current password stops working.`) && void issue(p.email, "reset_password", { user_id: p.id }, "New temporary password issued.")}>New temporary password</Btn>
+                    <Btn tone="light" disabled={busy} onClick={() => confirm(`Issue a new temporary password for ${p.full_name}? Their current password stops working.${p.role === "student" ? ` We will email the new one to ${p.email}.` : ""}`) && void issue(p.email, "reset_password", { user_id: p.id }, p.role === "student" ? issuedNote("New temporary password issued.", p.email) : () => "New temporary password issued.")}>New temporary password</Btn>
                     <Btn tone="light" disabled={busy} onClick={() => confirm(`Reset two-step verification for ${p.full_name}? Confirm who they are first.`) && void simple("reset_two_step", { user_id: p.id }, "Two-step verification reset.")}>Reset two-step</Btn>
                     <Btn tone="danger" disabled={busy} onClick={() => confirm(p.status === "active" ? `Suspend ${p.full_name}? They lose access straight away.` : `Restore access for ${p.full_name}?`) && void simple("set_status", { user_id: p.id, status: p.status === "active" ? "suspended" : "active" }, p.status === "active" ? "Access suspended." : "Access restored.")}>{p.status === "active" ? "Suspend access" : "Restore access"}</Btn>
                   </div></details>}
