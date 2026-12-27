@@ -140,7 +140,11 @@ DOM International operates in:
 
 ## Deployment
 
-Vercel publishes `main` automatically, and every pull request gets a preview. Security headers are in `vercel.json`; keep `netlify.toml` and `nginx.conf` in step if you use those hosts.
+Vercel publishes `main` automatically, and every pull request gets a preview. Security headers are in `vercel.json`; keep `netlify.toml` and `nginx.conf` in step if you use those hosts. The public sitemap and robots.txt are static files in `public/`; portal and application routes are omitted from the sitemap and carry a noindex response header on Vercel. Update the sitemap when adding or removing public routes.
+
+### Safe Preview and local testing
+
+Do not submit forms or test destructive operations against the live Supabase project. Before making a Preview available for end-to-end testing, create an isolated Supabase project with synthetic records and configure its own publishable key and URL in the Vercel Preview environment. Configure mail to a test sink instead of the production delivery service, and direct the Preview build's CSP `connect-src` to that staging project's exact HTTPS and WSS origins. Keep production's CSP and production configuration unchanged. Verify the browser sends requests to staging, not production, before testing any writes. Until this staging setup is complete, test only read-only paths.
 
 GitHub Actions runs type-checking, linting, a build and a dependency audit on each pull request.
 
